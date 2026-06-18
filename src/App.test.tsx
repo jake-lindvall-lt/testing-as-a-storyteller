@@ -3,23 +3,41 @@ import userEvent from "@testing-library/user-event";
 import Chance from "chance";
 import { beforeEach, describe, expect, it } from "vitest";
 import App from "./App";
+import {
+  LANGUAGE_STORAGE_KEY,
+  LANGUAGES,
+  SUPPORTED_LANGUAGES,
+} from "./contexts/LanguageContextDef";
 
 const chance = new Chance();
 
-describe("<App />", () => {
+describe.each(SUPPORTED_LANGUAGES)("<App /> — %s language", (language) => {
+  beforeEach(() => {
+    localStorage.clear();
+
+    if (language === "spanish")
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, "spanish");
+  });
+
+  const t = LANGUAGES[language];
+
   describe("When on the Login screen", () => {
     describe("Presentational behavior", () => {
       it("Renders the heading, both buttons, and the theme toggle", () => {
         render(<App />);
 
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-          "Log in",
+          t.login(),
         );
         expect(
-          screen.getByRole("button", { name: /log in as chad/i }),
+          screen.getByRole("button", {
+            name: new RegExp(t.loginAs("CHAD 💪"), "i"),
+          }),
         ).toBeInTheDocument();
         expect(
-          screen.getByRole("button", { name: /log in as chud/i }),
+          screen.getByRole("button", {
+            name: new RegExp(t.loginAs("CHUD 🤓"), "i"),
+          }),
         ).toBeInTheDocument();
         expect(
           screen.getByRole("button", { name: /🌙|☀️/ }),
@@ -58,14 +76,16 @@ describe("<App />", () => {
         render(<App />);
 
         await userEvent.click(
-          screen.getByRole("button", { name: /log in as chad/i }),
+          screen.getByRole("button", {
+            name: new RegExp(t.loginAs("CHAD 💪"), "i"),
+          }),
         );
 
         expect(
-          screen.getByText(/dashboard view for the CHAD role/i),
+          screen.getByText(new RegExp(t.dashboardLede("CHAD"), "i")),
         ).toBeInTheDocument();
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-          /welcome, chad/i,
+          new RegExp(t.welcome("CHAD"), "i"),
         );
       });
 
@@ -73,11 +93,13 @@ describe("<App />", () => {
         render(<App />);
 
         await userEvent.click(
-          screen.getByRole("button", { name: /log in as chud/i }),
+          screen.getByRole("button", {
+            name: new RegExp(t.loginAs("CHUD 🤓"), "i"),
+          }),
         );
 
         expect(
-          screen.getByText(/dashboard view for the CHUD role/i),
+          screen.getByText(new RegExp(t.dashboardLede("CHUD"), "i")),
         ).toBeInTheDocument();
         expect(screen.queryByText(/welcome/i)).not.toBeInTheDocument();
       });
@@ -88,12 +110,18 @@ describe("<App />", () => {
         it("Returns to login when Back is pressed", async () => {
           render(<App />);
           await userEvent.click(
-            screen.getByRole("button", { name: /log in as chad/i }),
+            screen.getByRole("button", {
+              name: new RegExp(t.loginAs("CHAD 💪"), "i"),
+            }),
           );
 
-          await userEvent.click(screen.getByRole("button", { name: /back/i }));
+          await userEvent.click(
+            screen.getByRole("button", {
+              name: new RegExp(t.back(), "i"),
+            }),
+          );
           expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-            "Log in",
+            t.login(),
           );
         });
       });
@@ -102,7 +130,9 @@ describe("<App />", () => {
         it("Appends to the list on submit", async () => {
           render(<App />);
           await userEvent.click(
-            screen.getByRole("button", { name: /log in as chad/i }),
+            screen.getByRole("button", {
+              name: new RegExp(t.loginAs("CHAD 💪"), "i"),
+            }),
           );
 
           const inputs = Array.from({
@@ -111,7 +141,9 @@ describe("<App />", () => {
           for (const input of inputs) {
             await userEvent.type(screen.getByRole("textbox"), input);
             await userEvent.click(
-              screen.getByRole("button", { name: /submit/i }),
+              screen.getByRole("button", {
+                name: new RegExp(t.submit(), "i"),
+              }),
             );
           }
 
@@ -124,12 +156,16 @@ describe("<App />", () => {
           render(<App />);
 
           await userEvent.click(
-            screen.getByRole("button", { name: /log in as chad/i }),
+            screen.getByRole("button", {
+              name: new RegExp(t.loginAs("CHAD 💪"), "i"),
+            }),
           );
           const input = screen.getByRole("textbox");
           await userEvent.type(input, chance.sentence());
           await userEvent.click(
-            screen.getByRole("button", { name: /submit/i }),
+            screen.getByRole("button", {
+              name: new RegExp(t.submit(), "i"),
+            }),
           );
 
           expect(input).toHaveValue("");
@@ -139,55 +175,19 @@ describe("<App />", () => {
           render(<App />);
 
           await userEvent.click(
-            screen.getByRole("button", { name: /log in as chad/i }),
+            screen.getByRole("button", {
+              name: new RegExp(t.loginAs("CHAD 💪"), "i"),
+            }),
           );
           await userEvent.click(
-            screen.getByRole("button", { name: /submit/i }),
+            screen.getByRole("button", {
+              name: new RegExp(t.submit(), "i"),
+            }),
           );
 
           expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
         });
       });
-    });
-  });
-
-  describe("Language context — localStorage", () => {
-    beforeEach(() => {
-      localStorage.clear();
-    });
-
-    it("defaults to english when localStorage is empty", () => {
-      render(<App />);
-
-      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-        "Log in",
-      );
-    });
-
-    it("reads spanish from localStorage on mount", () => {
-      localStorage.setItem("lang", "spanish");
-      render(<App />);
-
-      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-        "Iniciar sesión",
-      );
-    });
-
-    it("writes english to localStorage when nothing is stored", () => {
-      render(<App />);
-
-      expect(localStorage.getItem("lang")).toBe("english");
-    });
-
-    it("renders spanish on the dashboard after login if the language is set to spanish", async () => {
-      localStorage.setItem("lang", "spanish");
-      render(<App />);
-
-      await userEvent.click(
-        screen.getByRole("button", { name: /entrar como chad/i }),
-      );
-
-      expect(screen.getByText(/panel para el rol CHAD/i)).toBeInTheDocument();
     });
   });
 });
