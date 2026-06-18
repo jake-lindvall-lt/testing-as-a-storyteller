@@ -1,0 +1,163 @@
+.app {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--app-bg);
+  color: var(--text-color);
+}
+
+.screen {
+  width: min(100%, 42rem);
+  margin: 0 auto;
+  padding: 2rem;
+  border: 1px solid var(--screen-border);
+  background: var(--screen-bg);
+  text-align: left;
+}
+
+.screen--narrow {
+  width: min(100%, 34rem);
+}
+
+.screen__header {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 1.5rem;
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.stack + .stack {
+  margin-top: 2rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lede {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.button--red {
+  color: #42111fbe;
+  background: rgba(168, 2, 2, 0.749);
+}
+
+.button--purple {
+  color: #5f2b96;
+  background: rgba(95, 43, 150, 0.255);
+}
+
+.button--orange {
+  color: #854500;
+  background: rgba(179, 92, 0, 0.371);
+}
+
+.button__icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.field__label {
+  font-size: 0.95rem;
+}
+
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: inherit;
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--input-placeholder);
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 1px dashed #ab7070a8;
+  cursor: pointer;
+  padding: 0.5rem;
+  font: inherit;
+  font-size: 3rem;
+}
+
+.theme-toggle-text {
+  font-size: 0.85rem;
+  color: var(--text-color);
+}
+
+.submission-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+/* Light mode (default) */
+[data-theme="light"] {
+  --text-color: #5b4636;
+  --app-bg: #d8c3a5;
+  --screen-bg: rgba(255, 248, 238, 0.28);
+  --screen-border: rgba(91, 70, 54, 0.18);
+  --input-border: rgba(91, 70, 54, 0.35);
+  --input-bg: rgba(255, 250, 244, 0.72);
+  --input-placeholder: rgba(91, 70, 54, 0.65);
+}
+
+/* Dark mode */
+[data-theme="dark"] {
+  --text-color: #e8d5c4;
+  --app-bg: #392c20;
+  --screen-bg: rgba(61, 68, 65, 0.72);
+  --screen-border: rgba(232, 213, 196, 0.18);
+  --input-border: rgba(232, 213, 196, 0.35);
+  --input-bg: rgba(45, 35, 25, 0.82);
+  --input-placeholder: rgba(232, 213, 196, 0.65);
+}
+
+[data-theme="dark"] .button {
+  color: #f0e4d4;
+  border-color: #f0e4d4;
+}
