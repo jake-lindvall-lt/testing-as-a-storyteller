@@ -1,7 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import Chance from "chance";
 import { beforeEach, describe, expect, it } from "vitest";
 import App from "./App";
+
+const chance = new Chance();
 
 beforeEach(() => {
   localStorage.clear();
@@ -104,16 +107,19 @@ describe("<App />", () => {
         screen.getByRole("button", { name: /log in as chad/i }),
       );
 
-      await userEvent.type(screen.getByRole("textbox"), "123");
+      const input1 = chance.animal();
+      const input2 = chance.animal();
+      const input3 = chance.animal();
+      await userEvent.type(screen.getByRole("textbox"), input1);
       await userEvent.click(screen.getByRole("button", { name: /submit/i }));
-      await userEvent.type(screen.getByRole("textbox"), "456");
+      await userEvent.type(screen.getByRole("textbox"), input2);
       await userEvent.click(screen.getByRole("button", { name: /submit/i }));
-      await userEvent.type(screen.getByRole("textbox"), "789");
+      await userEvent.type(screen.getByRole("textbox"), input3);
       await userEvent.click(screen.getByRole("button", { name: /submit/i }));
 
-      expect(screen.getByText("123")).toBeInTheDocument();
-      expect(screen.getByText("456")).toBeInTheDocument();
-      expect(screen.getByText("789")).toBeInTheDocument();
+      expect(screen.getByText(input1)).toBeInTheDocument();
+      expect(screen.getByText(input2)).toBeInTheDocument();
+      expect(screen.getByText(input3)).toBeInTheDocument();
     });
 
     it("clears the input after submit", async () => {
@@ -123,7 +129,7 @@ describe("<App />", () => {
         screen.getByRole("button", { name: /log in as chad/i }),
       );
       const input = screen.getByRole("textbox");
-      await userEvent.type(input, "hello");
+      await userEvent.type(input, chance.sentence());
       await userEvent.click(screen.getByRole("button", { name: /submit/i }));
 
       expect(input).toHaveValue("");
