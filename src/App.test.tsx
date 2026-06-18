@@ -107,19 +107,17 @@ describe("<App />", () => {
         screen.getByRole("button", { name: /log in as chad/i }),
       );
 
-      const input1 = chance.animal();
-      const input2 = chance.animal();
-      const input3 = chance.animal();
-      await userEvent.type(screen.getByRole("textbox"), input1);
-      await userEvent.click(screen.getByRole("button", { name: /submit/i }));
-      await userEvent.type(screen.getByRole("textbox"), input2);
-      await userEvent.click(screen.getByRole("button", { name: /submit/i }));
-      await userEvent.type(screen.getByRole("textbox"), input3);
-      await userEvent.click(screen.getByRole("button", { name: /submit/i }));
+      const inputs = Array.from({
+        length: chance.integer({ min: 1, max: 10 }),
+      }).map(() => chance.animal());
+      for (const input of inputs) {
+        await userEvent.type(screen.getByRole("textbox"), input);
+        await userEvent.click(screen.getByRole("button", { name: /submit/i }));
+      }
 
-      expect(screen.getByText(input1)).toBeInTheDocument();
-      expect(screen.getByText(input2)).toBeInTheDocument();
-      expect(screen.getByText(input3)).toBeInTheDocument();
+      inputs.forEach((input) => {
+        expect(screen.getByText(input)).toBeInTheDocument();
+      });
     });
 
     it("clears the input after submit", async () => {
