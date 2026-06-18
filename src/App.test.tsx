@@ -6,10 +6,6 @@ import App from "./App";
 
 const chance = new Chance();
 
-beforeEach(() => {
-  localStorage.clear();
-});
-
 describe("<App />", () => {
   describe("When on the Login screen", () => {
     describe("Presentational behavior", () => {
@@ -156,6 +152,10 @@ describe("<App />", () => {
   });
 
   describe("Language context — localStorage", () => {
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
     it("defaults to english when localStorage is empty", () => {
       render(<App />);
 
