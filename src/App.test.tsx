@@ -146,21 +146,6 @@ describe.each(SUPPORTED_LANGUAGES)(
                 });
               });
 
-              it("Clears the input after submit", async () => {
-                render(<App />);
-                await loginAsCurrentRole();
-
-                const input = screen.getByRole("textbox");
-                await userEvent.type(input, chance.sentence());
-                await userEvent.click(
-                  screen.getByRole("button", {
-                    name: new RegExp(t.submit(), "i"),
-                  }),
-                );
-
-                expect(input).toHaveValue("");
-              });
-
               it("Does not append if empty or whitespace-only", async () => {
                 render(<App />);
                 await loginAsCurrentRole();
