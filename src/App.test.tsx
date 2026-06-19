@@ -8,6 +8,7 @@ import {
   LANGUAGES,
   SUPPORTED_LANGUAGES,
 } from "./contexts/LanguageContextDef";
+import { ROLES } from "./types/role";
 
 const chance = new Chance();
 
@@ -71,123 +72,108 @@ describe.each(SUPPORTED_LANGUAGES)("<App /> — %s language", (language) => {
   });
 
   describe("When on the Dashboard screen", () => {
-    describe("Presentational behavior", () => {
-      it("Shows the CHAD dashboard and welcome message if logged in as CHAD", async () => {
-        render(<App />);
+    const ExpectationsByRole = ROLES.map((role) => ({
+      role,
+      buttonIcon: role === "CHAD" ? "💪" : "🤓",
+      shouldExpectWelcome: role === "CHAD",
+    }));
 
-        await userEvent.click(
-          screen.getByRole("button", {
-            name: new RegExp(t.loginAs("CHAD 💪"), "i"),
-          }),
-        );
-
-        expect(
-          screen.getByText(new RegExp(t.dashboardLede("CHAD"), "i")),
-        ).toBeInTheDocument();
-        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-          new RegExp(t.welcome("CHAD"), "i"),
-        );
-      });
-
-      it("Shows the CHUD dashboard with no welcome message if logged in as CHUD", async () => {
-        render(<App />);
-
-        await userEvent.click(
-          screen.getByRole("button", {
-            name: new RegExp(t.loginAs("CHUD 🤓"), "i"),
-          }),
-        );
-
-        expect(
-          screen.getByText(new RegExp(t.dashboardLede("CHUD"), "i")),
-        ).toBeInTheDocument();
-        expect(screen.queryByText(/welcome/i)).not.toBeInTheDocument();
-      });
-    });
-
-    describe("Interactive behavior", () => {
-      describe("The Back button", () => {
-        it("Returns to login when Back is pressed", async () => {
-          render(<App />);
+    describe.each(ExpectationsByRole)(
+      "as the $role role",
+      ({ role, buttonIcon, shouldExpectWelcome }) => {
+        const loginAsCurrentRole = async () => {
           await userEvent.click(
             screen.getByRole("button", {
-              name: new RegExp(t.loginAs("CHAD 💪"), "i"),
+              name: new RegExp(t.loginAs(`${role} ${buttonIcon}`), "i"),
             }),
           );
+        };
 
-          await userEvent.click(
-            screen.getByRole("button", {
-              name: new RegExp(t.back(), "i"),
-            }),
-          );
-          expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-            t.login(),
-          );
-        });
-      });
+        describe("Presentational behavior", () => {
+          it(`Shows the ${role} dashboard content${shouldExpectWelcome ? ", and a kind welcome message!" : ""}`, async () => {
+            render(<App />);
+            await loginAsCurrentRole();
 
-      describe("The form", () => {
-        it("Appends to the list on submit", async () => {
-          render(<App />);
-          await userEvent.click(
-            screen.getByRole("button", {
-              name: new RegExp(t.loginAs("CHAD 💪"), "i"),
-            }),
-          );
-
-          const inputs = Array.from({
-            length: chance.integer({ min: 1, max: 10 }),
-          }).map(() => chance.animal());
-          for (const input of inputs) {
-            await userEvent.type(screen.getByRole("textbox"), input);
-            await userEvent.click(
-              screen.getByRole("button", {
-                name: new RegExp(t.submit(), "i"),
-              }),
-            );
-          }
-
-          inputs.forEach((input) => {
-            expect(screen.getByText(input)).toBeInTheDocument();
+            expect(
+              screen.getByText(new RegExp(t.dashboardLede(role), "i")),
+            ).toBeInTheDocument();
+            if (shouldExpectWelcome) {
+              expect(
+                screen.getByRole("heading", { level: 1 }),
+              ).toHaveTextContent(new RegExp(t.welcome(role), "i"));
+            }
           });
         });
 
-        it("Clears the input after submit", async () => {
-          render(<App />);
+        describe("Interactive behavior", () => {
+          describe("The Back button", () => {
+            it("Returns to login when Back is pressed", async () => {
+              render(<App />);
+              await loginAsCurrentRole();
 
-          await userEvent.click(
-            screen.getByRole("button", {
-              name: new RegExp(t.loginAs("CHAD 💪"), "i"),
-            }),
-          );
-          const input = screen.getByRole("textbox");
-          await userEvent.type(input, chance.sentence());
-          await userEvent.click(
-            screen.getByRole("button", {
-              name: new RegExp(t.submit(), "i"),
-            }),
-          );
+              await userEvent.click(
+                screen.getByRole("button", {
+                  name: new RegExp(t.back(), "i"),
+                }),
+              );
+              expect(
+                screen.getByRole("heading", { level: 1 }),
+              ).toHaveTextContent(t.login());
+            });
+          });
 
-          expect(input).toHaveValue("");
+          describe("The form", () => {
+            it("Appends to the list on submit", async () => {
+              render(<App />);
+              await loginAsCurrentRole();
+
+              const inputs = Array.from({
+                length: chance.integer({ min: 1, max: 10 }),
+              }).map(() => chance.animal());
+              for (const input of inputs) {
+                await userEvent.type(screen.getByRole("textbox"), input);
+                await userEvent.click(
+                  screen.getByRole("button", {
+                    name: new RegExp(t.submit(), "i"),
+                  }),
+                );
+              }
+
+              inputs.forEach((input) => {
+                expect(screen.getByText(input)).toBeInTheDocument();
+              });
+            });
+
+            it("Clears the input after submit", async () => {
+              render(<App />);
+              await loginAsCurrentRole();
+
+              const input = screen.getByRole("textbox");
+              await userEvent.type(input, chance.sentence());
+              await userEvent.click(
+                screen.getByRole("button", {
+                  name: new RegExp(t.submit(), "i"),
+                }),
+              );
+
+              expect(input).toHaveValue("");
+            });
+
+            it("Does not append if empty or whitespace-only", async () => {
+              render(<App />);
+              await loginAsCurrentRole();
+
+              await userEvent.click(
+                screen.getByRole("button", {
+                  name: new RegExp(t.submit(), "i"),
+                }),
+              );
+
+              expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+            });
+          });
         });
-
-        it("Does not append if empty or whitespace-only", async () => {
-          render(<App />);
-
-          await userEvent.click(
-            screen.getByRole("button", {
-              name: new RegExp(t.loginAs("CHAD 💪"), "i"),
-            }),
-          );
-          await userEvent.click(
-            screen.getByRole("button", {
-              name: new RegExp(t.submit(), "i"),
-            }),
-          );
-
-          expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
-        });
-      });
-    });
+      },
+    );
   });
 });
